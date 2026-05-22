@@ -1,0 +1,20 @@
+{
+  "name": "tongdaiwifi-automation",
+  "version": "1.0.0",
+  "description": "Playwright automation cho FPT Telecom - Đăng ký gói Giga",
+  "scripts": {
+    "test": "npx playwright test",
+    "test:headed": "npx playwright test --headed",
+    "test:b1": "npx playwright test tests/buoc1-dang-ky.spec.ts",
+    "test:b2": "npx playwright test tests/buoc2-thanh-toan.spec.ts",
+    "test:foxpay": "npx playwright test tests/foxpay.spec.ts",
+    "test:b3": "npx playwright test tests/buoc3-hoan-tat.spec.ts",
+    "test:e2e": "npx playwright test tests/e2e.spec.ts",
+    "report": "npx playwright show-report"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.44.0",
+    "@types/node": "^20.0.0",
+    "typescript": "^5.0.0"
+  }
+}

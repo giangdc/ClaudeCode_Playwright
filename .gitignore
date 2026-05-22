@@ -1,0 +1,31 @@
+# Dependencies
+node_modules/
+
+# Playwright artifacts
+test-results/
+playwright-report/
+blob-report/
+*.webm
+*.zip
+*.png
+
+# Build output
+dist/
+build/
+
+# Environment & secrets
+.env
+.env.*
+
+# Claude local config (hooks, credentials)
+.claude/settings.json
+.claude/settings.local.json
+
+# Editor
+.vscode/
+.idea/
+*.DS_Store
+
+# Logs
+*.log
+npm-debug.log*

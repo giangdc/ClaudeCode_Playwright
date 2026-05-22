@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Test Report – Đăng Ký Gói Giga</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+         background: #f0f2f5; color: #1a1a2e; font-size: 13px; }
+  /* ── header ── */
+  .header { background: linear-gradient(135deg,#1e3a5f 0%,#2d6a9f 100%);
+             color:#fff; padding:28px 40px; }
+  .header h1 { font-size:22px; font-weight:700; letter-spacing:.5px; }
+  .header .meta { margin-top:6px; opacity:.8; font-size:12px; }
+  /* ── cards ── */
+  .cards { display:flex; gap:16px; padding:24px 40px 8px; flex-wrap:wrap; }
+  .card { background:#fff; border-radius:10px; padding:18px 24px;
+           flex:1; min-width:140px; box-shadow:0 2px 8px rgba(0,0,0,.08); }
+  .card .num { font-size:36px; font-weight:800; line-height:1; }
+  .card .lbl { font-size:11px; text-transform:uppercase; letter-spacing:.8px;
+                margin-top:4px; opacity:.6; }
+  .card.c-pass .num  { color:#16a34a; }
+  .card.c-fail .num  { color:#dc2626; }
+  .card.c-block .num { color:#d97706; }
+  .card.c-total .num { color:#2d6a9f; }
+  /* progress bar */
+  .progress-wrap { padding:0 40px 24px; }
+  .progress-label { font-size:12px; color:#555; margin-bottom:6px; }
+  .progress { height:10px; background:#e5e7eb; border-radius:99px; overflow:hidden; }
+  .progress-fill { height:100%; background:linear-gradient(90deg,#16a34a,#4ade80);
+                   border-radius:99px; transition:width .6s; }
+  /* ── section ── */
+  .section { background:#fff; margin:0 40px 24px; border-radius:10px;
+              box-shadow:0 2px 8px rgba(0,0,0,.07); overflow:hidden; }
+  .section-title { background:#f8fafc; border-bottom:1px solid #e2e8f0;
+                   padding:12px 18px; font-weight:600; font-size:13px;
+                   color:#334155; letter-spacing:.3px; }
+  /* ── tables ── */
+  table { width:100%; border-collapse:collapse; }
+  th { background:#f8fafc; padding:9px 12px; font-weight:600; font-size:11px;
+        text-transform:uppercase; letter-spacing:.5px; color:#64748b;
+        border-bottom:2px solid #e2e8f0; text-align:left; }
+  td { padding:9px 12px; border-bottom:1px solid #f1f5f9; vertical-align:top; }
+  tr:last-child td { border-bottom:none; }
+  tr:hover td { background:#f8fafc; }
+  .center { text-align:center; }
+  .tc-id { font-weight:600; color:#1e40af; white-space:nowrap; font-size:12px; }
+  .suite-name { color:#64748b; font-size:11px; white-space:nowrap; }
+  .dur { color:#94a3b8; font-size:11px; white-space:nowrap; }
+  .note-cell { color:#78350f; font-size:11px; font-style:italic; max-width:360px; }
+  /* ── row colors ── */
+  .row-pass td  { background:#f0fdf4; }
+  .row-fail td  { background:#fff5f5; }
+  .row-block td { background:#fffbeb; }
+  .row-pass:hover td  { background:#dcfce7; }
+  .row-fail:hover td  { background:#fee2e2; }
+  .row-block:hover td { background:#fef9c3; }
+  /* ── badges ── */
+  .badge { display:inline-block; padding:3px 10px; border-radius:99px;
+            font-size:11px; font-weight:700; letter-spacing:.3px; }
+  .badge-pass  { background:#dcfce7; color:#15803d; }
+  .badge-fail  { background:#fee2e2; color:#991b1b; }
+  .badge-block { background:#fef3c7; color:#92400e; }
+  /* ── suite summary ── */
+  .s-pass  { color:#16a34a; font-weight:700; }
+  .s-fail  { color:#dc2626; font-weight:700; }
+  .s-block { color:#d97706; font-weight:700; }
+  .mini-bar { display:inline-block; width:80px; height:6px; background:#e5e7eb;
+              border-radius:99px; overflow:hidden; vertical-align:middle; margin-right:6px; }
+  .mini-bar-fill { height:100%; background:#16a34a; border-radius:99px; }
+  /* ── footer ── */
+  .footer { text-align:center; padding:20px; color:#94a3b8; font-size:11px; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <h1>&#x1F9EA; Test Report – Đăng Ký Gói Giga (FPT Telecom)</h1>
+  <div class="meta">
+    Dự án: AI_ISC_DangKyGoiGiga &nbsp;|&nbsp;
+    Môi trường: Staging (https://staging.fpt.vn) &nbsp;|&nbsp;
+    Browser: Chromium 1920×1080 &nbsp;|&nbsp;
+    Ngày chạy: 21/05/2026 14:18 &nbsp;|&nbsp;
+    Framework: Playwright TypeScript
+  </div>
+</div>
+
+<!-- SUMMARY CARDS -->
+<div class="cards">
+  <div class="card c-total"><div class="num">68</div><div class="lbl">Tổng TC</div></div>
+  <div class="card c-pass" ><div class="num">52</div><div class="lbl">Pass</div></div>
+  <div class="card c-fail" ><div class="num">0</div><div class="lbl">Fail</div></div>
+  <div class="card c-block"><div class="num">16</div><div class="lbl">Block</div></div>
+</div>
+
+<!-- PROGRESS BAR -->
+<div class="progress-wrap">
+  <div class="progress-label">Pass rate: <strong>76%</strong> (52/68 test cases)</div>
+  <div class="progress"><div class="progress-fill" style="width:76%"></div></div>
+</div>
+
+<!-- SUITE BREAKDOWN -->
+<div class="section">
+  <div class="section-title">&#x1F4CA; Kết quả theo Spec File</div>
+  <table>
+    <thead>
+      <tr>
+        <th>Suite / Spec File</th>
+        <th class="center">Pass</th>
+        <th class="center">Fail</th>
+        <th class="center">Block</th>
+        <th class="center">Tổng</th>
+        <th>Pass Rate</th>
+      </tr>
+    </thead>
+    <tbody>
+      
+      <tr>
+        <td>Bước 1 – Đăng ký thông tin</td>
+        <td class="center s-pass">19</td>
+        <td class="center s-fail">0</td>
+        <td class="center s-block">3</td>
+        <td class="center">22</td>
+        <td><div class="mini-bar"><div class="mini-bar-fill" style="width:86%"></div></div> 86%</td>
+      </tr>
+      <tr>
+        <td>Bước 2 – Chọn phương thức thanh toán</td>
+        <td class="center s-pass">13</td>
+        <td class="center s-fail">0</td>
+        <td class="center s-block">0</td>
+        <td class="center">13</td>
+        <td><div class="mini-bar"><div class="mini-bar-fill" style="width:100%"></div></div> 100%</td>
+      </tr>
+      <tr>
+        <td>FoxPay – Cổng thanh toán</td>
+        <td class="center s-pass">12</td>
+        <td class="center s-fail">0</td>
+        <td class="center s-block">7</td>
+        <td class="center">19</td>
+        <td><div class="mini-bar"><div class="mini-bar-fill" style="width:63%"></div></div> 63%</td>
+      </tr>
+      <tr>
+        <td>Bước 3 – Hoàn tất đơn hàng</td>
+        <td class="center s-pass">6</td>
+        <td class="center s-fail">0</td>
+        <td class="center s-block">5</td>
+        <td class="center">11</td>
+        <td><div class="mini-bar"><div class="mini-bar-fill" style="width:55%"></div></div> 55%</td>
+      </tr>
+      <tr>
+        <td>E2E – Luồng đăng ký đầu cuối</td>
+        <td class="center s-pass">2</td>
+        <td class="center s-fail">0</td>
+        <td class="center s-block">1</td>
+        <td class="center">3</td>
+        <td><div class="mini-bar"><div class="mini-bar-fill" style="width:67%"></div></div> 67%</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- FULL TEST TABLE -->
+<div class="section">
+  <div class="section-title">&#x1F4CB; Chi tiết Test Cases</div>
+  <table>
+    <thead>
+      <tr>
+        <th class="center">#</th>
+        <th>TC ID</th>
+        <th>Suite</th>
+        <th>Tên Test Case</th>
+        <th class="center">Status</th>
+        <th class="center">Duration</th>
+        <th>Notes (Block reason)</th>
+      </tr>
+    </thead>
+    <tbody>
+      
+      <tr class="row-pass">
+        <td class="center">1</td>
+        <td class="tc-id">TC_B1.01</td>
+        <td class="suite-name">Bước 1 – Đăng ký thông tin</td>
+        <td>Kiểm tra hiển thị tổng thể màn hình Bước 1</td>
+        <td class="center"><span class="badge badge-pass">Pass</span></td>
+        <td class="center dur">12.8s</td>
+        <td></td>
+      </tr>
+      <tr class="row-pass">
+        <td class="center">2</td>
+        <td class="tc-id">TC_B1.02</td>
+        <td class="suite-name">Bước 1 – Đăng ký thông tin</td>
+        <td>Kiểm tra điền đầy đủ thông tin hợp lệ và submit → chuyển Bước 2</td>
+        <td class="center"><span class="badge badge-pass">Pass</span></td>
+        <td class="center dur">2.8s</td>
+        <td></td>
+      </tr>
+      <tr class="row-pass">
+        <td class="center">3</td>
+        <td class="tc-id">TC_B1.03</td>
+        <td class="suite-name">Bước 1 – Đăng ký thông tin</td>
+        <td>Kiểm tra submit khi để trống Họ và tên</td>
+        <td class="center"><span class="badge badge-pass">Pass</span></td>
+        <td class="center dur">2.5s</td>
+        <td></td>
+      </tr>
+      <tr class="row-pass">
+        <td class="center">4</td>
+        <td class="tc-id">TC_B1.04</td>
+        <td class="suite-name">Bước 1 – Đăng ký thông tin</td>
+        <td>Kiểm tra submit khi để trống Số điện thoại</td>
+        <td class="center"><span class="badge badge-pass">Pass</span></td>
+        <td class="center dur">2.5s</td>
+        <td></td>
+      </tr>
+      <tr class="row-pass">
+        <td class="center">5</td>
+        <td class="tc-id">TC_B1.05</td>
+        <td class="suite-name">Bước 1 – Đăng ký thông tin</td>
+        <td>Kiểm tra submit khi nhập SĐT sai định dạng</td>
+        <td class="center"><span class="badge badge-pass">Pass</span></td>
+        <td class="center dur">2.5s</td>
+        <td></td>
+      </tr>
+      <tr class="row-pass">
+        <td class="center">6</td>
+        <td class="tc-id">TC_B1.06</td>
+        <td class="suite-name">Bước 1 – Đăng ký thông tin</td>
+        <td>Kiểm tra submit khi không chọn Tỉnh/Thành phố</td>
+        <td class="center"><span class="badge badge-pass">Pass</span></td>
+        <td class="center dur">1.5s</td>
+        <td></td>
+      </tr>
+      <tr class="row-pass">
+        <td class="center">7</td>
+        <td class="tc-id">TC_B1.07</td>
+        <td class="suite-name">Bước 1 – Đăng ký thông tin</td>
+        <td>Kiểm tra submit khi không chọn Phường/Xã</td>
+        <td class="center"><span class="badge badge-pass">Pass</span></td>
+        <td class="center dur">1.9s</td>
+        <td></td>
+      </tr>
+      <tr class="row-pass">
+        <td class="center">8</td>
+        <td class="tc-id">TC_B1.08</td>
+        <td class="suite-name">Bước 1 – Đăng ký thông tin</td>
+        <td>Kiểm tra submit khi không chọn Tên đường</td>
+        <td class="center"><span class="badge badge-pass">Pass</span></td>
+        <td class="center dur">2.3s</td>
+        <td></td>
+      </tr>
+      <tr class="row-pass">
+        <td class="center">9</td>
+        <td class="tc-id">TC_B1.09</td>
+        <td class="suite-name">Bước 1 – Đăng ký thông tin</td>
+        <td>Kiểm tra submit khi để trống Số nhà</td>
+        <td class="center"><span class="badge badge-pass">Pass</span></td>
+        <td class="center dur">3.0s</td>
+        <td></td>
+      </tr>
+      <tr class="row-pass">
+        <td class="center">10</td>
+        <td class="tc-id">TC_B1.10</td>
+        <td class="suite-name">Bước 1 – Đăng ký thông tin</td>
+        <td>Kiểm tra submit khi để trống toàn bộ form Bước 1</td>
+        <td class="center"><span class="badge badge-pass">Pass</span></td>
+        <td class="center dur">1.9s</td>
+        <td></td>
+      </tr>
+      <tr class="row-pass">
+        <td class="center">11</td>
+        <td class="tc-id">TC_B1.11</td>
+        <td class="suite-name">Bước 1 – Đăng ký thông tin</td>
+        <td>Kiểm tra dropdown Phường/Xã disabled khi chưa chọn Tỉnh/TP</td>
+        <td class="center"><span class="badge badge-pass">Pass</span></td>
+        <td class="center dur">1.3s</td>
+        <td></td>
+      </tr>
+      <tr class="row-block">
+        <td class="center">12</td>
+        <td class="tc-id">TC_B1.12</td>
+        <td class="suite-name">Bước 1 – Đăng ký thông tin</td>
+        <td>Kiểm tra dropdown Tên đường disabled khi chưa chọn Phường/Xã</td>
+        <td class="center"><span class="badge badge-block">Block</span></td>
+        <td class="center dur">-</td>
+        <td class="note-cell">Dropdown disabled state không có attribute rõ ràng để verify; behavior chưa được define rõ trong spec</td>
+      </tr>
+      <tr class="row-pass">
+        <td class="center">13</td>
+        <td class="tc-id">TC_B1.13</td>
+        <td class="suite-name">Bước 1 – Đăng ký thông tin</td>
+        <td>Kiểm tra cascade reset: đổi Tỉnh/TP → Phường và Đường bị reset</td>
+        <td class="center"><span class="badge badge-pass">Pass</span></td>
+        <td class="center dur">2.8s</td>
+        <td></td>
+      </tr>
+      <tr class="row-pass">
+        <td class="center">14</td>
+        <td class="tc-id">TC_B1.14</td>
+        <td class="suite-name">Bước 1 – Đăng ký thông tin</td>
+        <td>Kiểm tra cascade reset: đổi Phường/Xã → Tên đường bị reset</td>
+        <td class="center"><span class="badge badge-pass">Pass</span></td>
+        <td class="center dur">2.9s</td>
+        <td></td>
+      </tr>
+      <tr class="row-pass">
+        <td class="center">15</td>
+        <td class="tc-id">TC_B1.15</td>
+        <td class="suite-name">Bước 1 – Đăng ký thông tin</td>
+        <td>Kiểm tra tìm kiếm trong dropdown Tên đường</td>
+        <td class="center"><span class="badge badge-pass">Pass</span></td>
+        <td class="center dur">2.3s</td>
+        <td></td>
+      </tr>
+      <tr class="row-pass">
+        <td class="center">16</td>
+        <td class="tc-id">TC_B1.16</td>
+        <td class="suite-name">Bước 1 – Đăng ký thông tin</td>
+        <td>Kiểm tra popup Địa chỉ hành chính cũ mở khi click link</td>
+        <td class="center"><span class="badge badge-pass">Pass</span></td>
+        <td class="center dur">2.2s</td>
+        <td></td>
+      </tr>
+      <tr class="row-block">
+        <td class="center">17</td>
+        <td class="tc-id">TC_B1.17</td>
+        <td class="suite-name">Bước 1 – Đăng ký thông tin</td>
+        <td>Kiểm tra xác nhận popup địa chỉ cũ → địa chỉ mới tự điền form chính</td>
+        <td class="center"><span class="badge badge-block">Block</span></td>
+        <td class="center dur">-</td>
+        <td class="note-cell">Yêu cầu dữ liệu địa chỉ hành chính cũ thực tế trên staging; cần chạy thủ công</td>
+      </tr>
+      <tr class="row-pass">
+        <td class="center">18</td>
+        <td class="tc-id">TC_B1.18</td>
+        <td class="suite-name">Bước 1 – Đăng ký thông tin</td>
+        <td>Kiểm tra cascade reset trong popup địa chỉ cũ</td>
+        <td class="center"><span class="badge badge-pass">Pass</span></td>
+        <td class="center dur">2.9s</td>
+        <td></td>
+      </tr>
+      <tr class="row-pass">
+        <td class="center">19</td>
+        <td class="tc-id">TC_B1.19</td>
+        <td class="suite-name">Bước 1 – Đăng ký thông tin</td>
+        <td>Kiểm tra đóng popup địa chỉ cũ không Xác nhận → form chính không đổi</td>
+        <td class="center"><span class="badge badge-pass">Pass</span></td>
+        <td class="center dur">2.3s</td>
+        <td></td>
+      </tr>
+      <tr class="row-pass">
+        <td class="center">20</td>
+        <td class="tc-id">TC_B1.20</td>
+        <td class="suite-name">Bước 1 – Đăng ký thông tin</td>
+        <td>Kiểm tra truy cập Bước 1 không yêu cầu đăng nhập (public form)</td>
+        <td class="center"><span class="badge badge-pass">Pass</span></td>
+        <td class="center dur">1.4s</td>
+        <td></td>
+      </tr>
+      <tr class="row-pass">
+        <td class="center">21</td>
+        <td class="tc-id">TC_B1.21</td>
+        <td class="suite-name">Bước 1 – Đăng ký thông tin</td>
+        <td>Kiểm tra responsive layout Bước 1 trên mobile (≤768px)</td>
+        <td class="center"><span class="badge badge-pass">Pass</span></td>
+        <td class="center dur">1.5s</td>
+        <td></td>
+      </tr>
+      <tr class="row-block">
+        <td class="center">22</td>
+        <td class="tc-id">TC_B1.22</td>
+        <td class="suite-name">Bước 1 – Đăng ký thông tin</td>
+        <td>Kiểm tra hiển thị khi API địa chỉ lỗi/timeout (Error State)</td>
+        <td class="center"><span class="badge badge-block">Block</span></td>
+        <td class="center dur">-</td>
+        <td class="note-cell">Cần mock API lỗi/timeout; không thể thực hiện trên staging environment thực tế</td>
+      </tr>
+      <tr class="row-pass">
+        <td class="center">23</td>
+        <td class="tc-id">TC_B2.01</td>
+        <td class="suite-name">Bước 2 – Chọn phương thức thanh toán</td>
+        <td>Kiểm tra hiển thị tổng thể màn hình Bước 2</td>
+        <td class="center"><span class="badge badge-pass">Pass</span></td>
+        <td class="center dur">3.0s</td>
+        <td></td>
+      </tr>
+      <tr class="row-pass">
+        <td class="center">24</td>
+        <td class="tc-id">TC_B2.02</td>
+        <td class="suite-name">Bước 2 – Chọn phương thức thanh toán</td>
+        <td>Kiểm tra thông tin gói dịch vụ và phí hiển thị đúng</td>
+        <td class="center"><span class="badge badge-pass">Pass</span></td>
+        <td class="center dur">3.6s</td>
+        <td></td>
+      </tr>
+      <tr class="row-pass">
+        <td class="center">25</td>
+        <td class="tc-id">TC_B2.03</td>
+        <td class="suite-name">Bước 2 – Chọn phương thức thanh toán</td>
+        <td>Kiểm tra mặc định hiển thị 4 PTTT</td>
+        <td class="center"><span class="badge badge-pass">Pass</span></td>
+        <td class="center dur">4.0s</td>
+        <td></td>
+      </tr>
+      <tr class="row-pass">
+        <td class="center">26</td>
+        <td class="tc-id">TC_B2.04</td>
+        <td class="suite-name">Bước 2 – Chọn phương thức thanh toán</td>
+        <td>Kiểm tra button 'Xem thêm' hiển thị các PTTT ẩn</td>
+        <td class="center"><span class="badge badge-pass">Pass</span></td>
+        <td class="center dur">3.1s</td>
+        <td></td>
+      </tr>
+      <tr class="row-pass">
+        <td class="center">27</td>
+        <td class="tc-id">TC_B2.05</td>
+        <td class="suite-name">Bước 2 – Chọn phương thức thanh toán</td>
+        <td>Kiểm tra chọn PTTT 'Thanh toán khi triển khai' (COD) và submit</td>
+        <td class="center"><span class="badge badge-pass">Pass</span></td>
+        <td class="center dur">8.7s</td>
+        <td></td>
+      </tr>
+      <tr class="row-pass">
+        <td class="center">28</td>
+        <td class="tc-id">TC_B2.06</td>
+        <td class="suite-name">Bước 2 – Chọn phương thức thanh toán</td>
+        <td>Kiểm tra chọn 'Thẻ ATM nội địa' và submit → redirect FoxPay</td>
+        <td class="center"><span class="badge badge-pass">Pass</span></td>
+        <td class="center dur">6.5s</td>
+        <td></td>
+      </tr>
+      <tr class="row-pass">
+        <td class="center">29</td>
+        <td class="tc-id">TC_B2.07</td>
+        <td class="suite-name">Bước 2 – Chọn phương thức thanh toán</td>
+        <td>Kiểm tra chọn 'Ví MoMo' và submit</td>
+        <td class="center"><span class="badge badge-pass">Pass</span></td>
+        <td class="center dur">6.4s</td>
+        <td></td>
+      </tr>
+      <tr class="row-pass">
+        <td class="center">30</td>
+        <td class="tc-id">TC_B2.08</td>
+        <td class="suite-name">Bước 2 – Chọn phương thức thanh toán</td>
+        <td>Kiểm tra chọn 'VietQR' và submit</td>
+        <td class="center"><span class="badge badge-pass">Pass</span></td>
+        <td class="center dur">7.3s</td>
+        <td></td>
+      </tr>
+      <tr class="row-pass">
+        <td class="center">31</td>
+        <td class="tc-id">TC_B2.09</td>
+        <td class="suite-name">Bước 2 – Chọn phương thức thanh toán</td>
+        <td>Kiểm tra chọn 'Chuyển khoản nhanh' (sau Xem thêm) và submit</td>
+        <td class="center"><span class="badge badge-pass">Pass</span></td>
+        <td class="center dur">8.0s</td>
+        <td></td>
+      </tr>
+      <tr class="row-pass">
+        <td class="center">32</td>
+        <td class="tc-id">TC_B2.10</td>
+        <td class="suite-name">Bước 2 – Chọn phương thức thanh toán</td>
+        <td>Kiểm tra chọn 'Zalopay' (sau Xem thêm) và submit</td>
+        <td class="center"><span class="badge badge-pass">Pass</span></td>
+        <td class="center dur">7.5s</td>
+        <td></td>
+      </tr>
+      <tr class="row-pass">
+        <td class="center">33</td>
+        <td class="tc-id">TC_B2.11</td>
+        <td class="suite-name">Bước 2 – Chọn phương thức thanh toán</td>
+        <td>Kiểm tra chọn 'Thẻ quốc tế' (sau Xem thêm) và submit</td>
+        <td class="center"><span class="badge badge-pass">Pass</span></td>
+        <td class="center dur">6.1s</td>
+        <td></td>
+      </tr>
+      <tr class="row-pass">
+        <td class="center">34</td>
+        <td class="tc-id">TC_B2.12</td>
+        <td class="suite-name">Bước 2 – Chọn phương thức thanh toán</td>
+        <td>Kiểm tra link quay lại Bước 1 từ Bước 2</td>
+        <td class="center"><span class="badge badge-pass">Pass</span></td>
+        <td class="center dur">2.9s</td>
+        <td></td>
+      </tr>
+      <tr class="row-pass">
+        <td class="center">35</td>
+        <td class="tc-id">TC_B2.13</td>
+        <td class="suite-name">Bước 2 – Chọn phương thức thanh toán</td>
+        <td>Kiểm tra responsive layout Bước 2 trên mobile (≤768px)</td>
+        <td class="center"><span class="badge badge-pass">Pass</span></td>
+        <td class="center dur">3.4s</td>
+        <td></td>
+      </tr>
+      <tr class="row-pass">
+        <td class="center">36</td>
+        <td class="tc-id">TC_FP.01</td>
+        <td class="suite-name">FoxPay – Cổng thanh toán</td>
+        <td>Kiểm tra hiển thị tổng thể trang FoxPay nhập thẻ ATM nội địa</td>
+        <td class="center"><span class="badge badge-pass">Pass</span></td>
+        <td class="center dur">8.5s</td>
+        <td></td>
+      </tr>
+      <tr class="row-pass">
+        <td class="center">37</td>
+        <td class="tc-id">TC_FP.02</td>
+        <td class="suite-name">FoxPay – Cổng thanh toán</td>
+        <td>Kiểm tra timer đếm ngược 15 phút hiển thị và chạy đúng</td>
+        <td class="center"><span class="badge badge-pass">Pass</span></td>
+        <td class="center dur">6.4s</td>
+        <td></td>
+      </tr>
+      <tr class="row-pass">
+        <td class="center">38</td>
+        <td class="tc-id">TC_FP.03</td>
+        <td class="suite-name">FoxPay – Cổng thanh toán</td>
+        <td>Kiểm tra auto-detect ngân hàng khi nhập Số thẻ</td>
+        <td class="center"><span class="badge badge-pass">Pass</span></td>
+        <td class="center dur">9.0s</td>
+        <td></td>
+      </tr>
+      <tr class="row-pass">
+        <td class="center">39</td>
+        <td class="tc-id">TC_FP.04</td>
+        <td class="suite-name">FoxPay – Cổng thanh toán</td>
+        <td>Kiểm tra hiển thị masked khi nhập Số thẻ</td>
+        <td class="center"><span class="badge badge-pass">Pass</span></td>
+        <td class="center dur">7.4s</td>
+        <td></td>
+      </tr>
+      <tr class="row-block">
+        <td class="center">40</td>
+        <td class="tc-id">TC_FP.05</td>
+        <td class="suite-name">FoxPay – Cổng thanh toán</td>
+        <td>Kiểm tra nhập đủ thông tin thẻ hợp lệ và submit → trang OTP</td>
+        <td class="center"><span class="badge badge-block">Block</span></td>
+        <td class="center dur">-</td>
+        <td class="note-cell">Cần test card với ngày hết hạn còn hiệu lực trên staging; không có card hợp lệ để test</td>
+      </tr>
+      <tr class="row-pass">
+        <td class="center">41</td>
+        <td class="tc-id">TC_FP.06</td>
+        <td class="suite-name">FoxPay – Cổng thanh toán</td>
+        <td>Kiểm tra click nút X → popup xác nhận hủy hiển thị</td>
+        <td class="center"><span class="badge badge-pass">Pass</span></td>
+        <td class="center dur">7.7s</td>
+        <td></td>
+      </tr>
+      <tr class="row-pass">
+        <td class="center">42</td>
+        <td class="tc-id">TC_FP.07</td>
+        <td class="suite-name">FoxPay – Cổng thanh toán</td>
+        <td>Kiểm tra click 'Có' trong popup hủy → redirect /failed</td>
+        <td class="center"><span class="badge badge-pass">Pass</span></td>
+        <td class="center dur">11.5s</td>
+        <td></td>
+      </tr>
+      <tr class="row-pass">
+        <td class="center">43</td>
+        <td class="tc-id">TC_FP.08</td>
+        <td class="suite-name">FoxPay – Cổng thanh toán</td>
+        <td>Kiểm tra click 'Không' trong popup hủy → tiếp tục giao dịch</td>
+        <td class="center"><span class="badge badge-pass">Pass</span></td>
+        <td class="center dur">7.8s</td>
+        <td></td>
+      </tr>
+      <tr class="row-pass">
+        <td class="center">44</td>
+        <td class="tc-id">TC_FP.09</td>
+        <td class="suite-name">FoxPay – Cổng thanh toán</td>
+        <td>Kiểm tra submit khi để trống Số thẻ</td>
+        <td class="center"><span class="badge badge-pass">Pass</span></td>
+        <td class="center dur">7.8s</td>
+        <td></td>
+      </tr>
+      <tr class="row-pass">
+        <td class="center">45</td>
+        <td class="tc-id">TC_FP.10</td>
+        <td class="suite-name">FoxPay – Cổng thanh toán</td>
+        <td>Kiểm tra submit khi để trống Tên in trên thẻ</td>
+        <td class="center"><span class="badge badge-pass">Pass</span></td>
+        <td class="center dur">9.1s</td>
+        <td></td>
+      </tr>
+      <tr class="row-pass">
+        <td class="center">46</td>
+        <td class="tc-id">TC_FP.11</td>
+        <td class="suite-name">FoxPay – Cổng thanh toán</td>
+        <td>Kiểm tra submit khi để trống Ngày hiệu lực thẻ</td>
+        <td class="center"><span class="badge badge-pass">Pass</span></td>
+        <td class="center dur">9.1s</td>
+        <td></td>
+      </tr>
+      <tr class="row-pass">
+        <td class="center">47</td>
+        <td class="tc-id">TC_FP.12</td>
+        <td class="suite-name">FoxPay – Cổng thanh toán</td>
+        <td>Kiểm tra submit khi để trống Ngày hết hạn thẻ</td>
+        <td class="center"><span class="badge badge-pass">Pass</span></td>
+        <td class="center dur">8.5s</td>
+        <td></td>
+      </tr>
+      <tr class="row-block">
+        <td class="center">48</td>
+        <td class="tc-id">TC_FP.13</td>
+        <td class="suite-name">FoxPay – Cổng thanh toán</td>
+        <td>Kiểm tra submit khi để trống SĐT đăng ký thẻ</td>
+        <td class="center"><span class="badge badge-block">Block</span></td>
+        <td class="center dur">-</td>
+        <td class="note-cell">Custom input-mask trên #expiration-date chỉ kích hoạt qua native browser key-by-key → Playwright không thể replicate, field không hiển thị</td>
+      </tr>
+      <tr class="row-pass">
+        <td class="center">49</td>
+        <td class="tc-id">TC_FP.14</td>
+        <td class="suite-name">FoxPay – Cổng thanh toán</td>
+        <td>Kiểm tra submit toàn bộ form FoxPay để trống</td>
+        <td class="center"><span class="badge badge-pass">Pass</span></td>
+        <td class="center dur">6.9s</td>
+        <td></td>
+      </tr>
+      <tr class="row-block">
+        <td class="center">50</td>
+        <td class="tc-id">TC_FP.15</td>
+        <td class="suite-name">FoxPay – Cổng thanh toán</td>
+        <td>Kiểm tra nhập Ngày hết hạn thẻ đã quá hạn → bị từ chối</td>
+        <td class="center"><span class="badge badge-block">Block</span></td>
+        <td class="center dur">-</td>
+        <td class="note-cell">Phụ thuộc TC_FP.13 – cần fill #expiration-date; custom input-mask không hỗ trợ Playwright automation</td>
+      </tr>
+      <tr class="row-block">
+        <td class="center">51</td>
+        <td class="tc-id">TC_FP.16</td>
+        <td class="suite-name">FoxPay – Cổng thanh toán</td>
+        <td>Kiểm tra session FoxPay hết 15 phút → tự redirect /failed</td>
+        <td class="center"><span class="badge badge-block">Block</span></td>
+        <td class="center dur">-</td>
+        <td class="note-cell">Cần chờ 15 phút session timeout; không thực tế trong automation</td>
+      </tr>
+      <tr class="row-block">
+        <td class="center">52</td>
+        <td class="tc-id">TC_FP.17</td>
+        <td class="suite-name">FoxPay – Cổng thanh toán</td>
+        <td>Kiểm tra nhập OTP đúng → FoxPay xử lý → redirect /success</td>
+        <td class="center"><span class="badge badge-block">Block</span></td>
+        <td class="center dur">-</td>
+        <td class="note-cell">Cần real SMS OTP; không thể tự động hóa bước nhận OTP qua SMS</td>
+      </tr>
+      <tr class="row-block">
+        <td class="center">53</td>
+        <td class="tc-id">TC_FP.18</td>
+        <td class="suite-name">FoxPay – Cổng thanh toán</td>
+        <td>Kiểm tra nhập OTP sai → hiển thị lỗi</td>
+        <td class="center"><span class="badge badge-block">Block</span></td>
+        <td class="center dur">-</td>
+        <td class="note-cell">Behavior khi nhập OTP sai chưa được BA/PO define rõ ràng</td>
+      </tr>
+      <tr class="row-block">
+        <td class="center">54</td>
+        <td class="tc-id">TC_FP.19</td>
+        <td class="suite-name">FoxPay – Cổng thanh toán</td>
+        <td>Kiểm tra OTP hết hạn → không xác nhận được</td>
+        <td class="center"><span class="badge badge-block">Block</span></td>
+        <td class="center dur">-</td>
+        <td class="note-cell">Behavior khi OTP hết hạn chưa được BA/PO define rõ ràng</td>
+      </tr>
+      <tr class="row-pass">
+        <td class="center">55</td>
+        <td class="tc-id">TC_B3.01</td>
+        <td class="suite-name">Bước 3 – Hoàn tất đơn hàng</td>
+        <td>Kiểm tra hiển thị tổng thể trang thanh toán thất bại (/failed)</td>
+        <td class="center"><span class="badge badge-pass">Pass</span></td>
+        <td class="center dur">13.5s</td>
+        <td></td>
+      </tr>
+      <tr class="row-pass">
+        <td class="center">56</td>
+        <td class="tc-id">TC_B3.02</td>
+        <td class="suite-name">Bước 3 – Hoàn tất đơn hàng</td>
+        <td>Kiểm tra thông tin lắp đặt và thanh toán trên /failed khớp dữ liệu</td>
+        <td class="center"><span class="badge badge-pass">Pass</span></td>
+        <td class="center dur">12.9s</td>
+        <td></td>
+      </tr>
+      <tr class="row-pass">
+        <td class="center">57</td>
+        <td class="tc-id">TC_B3.03</td>
+        <td class="suite-name">Bước 3 – Hoàn tất đơn hàng</td>
+        <td>Kiểm tra mã đơn hàng trên /failed đúng định dạng và khớp URL</td>
+        <td class="center"><span class="badge badge-pass">Pass</span></td>
+        <td class="center dur">25.9s</td>
+        <td></td>
+      </tr>
+      <tr class="row-pass">
+        <td class="center">58</td>
+        <td class="tc-id">TC_B3.04</td>
+        <td class="suite-name">Bước 3 – Hoàn tất đơn hàng</td>
+        <td>Kiểm tra nội dung thông báo lỗi trên /failed đúng</td>
+        <td class="center"><span class="badge badge-pass">Pass</span></td>
+        <td class="center dur">12.3s</td>
+        <td></td>
+      </tr>
+      <tr class="row-block">
+        <td class="center">59</td>
+        <td class="tc-id">TC_B3.05</td>
+        <td class="suite-name">Bước 3 – Hoàn tất đơn hàng</td>
+        <td>Kiểm tra nút 'Xác nhận' trên /failed</td>
+        <td class="center"><span class="badge badge-block">Block</span></td>
+        <td class="center dur">-</td>
+        <td class="note-cell">Behavior sau khi click Xác nhận trên /failed chưa được BA/PO define rõ ràng</td>
+      </tr>
+      <tr class="row-block">
+        <td class="center">60</td>
+        <td class="tc-id">TC_B3.06</td>
+        <td class="suite-name">Bước 3 – Hoàn tất đơn hàng</td>
+        <td>Kiểm tra nút 'Theo dõi ĐH' trên /failed</td>
+        <td class="center"><span class="badge badge-block">Block</span></td>
+        <td class="center dur">-</td>
+        <td class="note-cell">URL đích của nút 'Theo dõi ĐH' trên /failed chưa được BA/PO define</td>
+      </tr>
+      <tr class="row-block">
+        <td class="center">61</td>
+        <td class="tc-id">TC_B3.07</td>
+        <td class="suite-name">Bước 3 – Hoàn tất đơn hàng</td>
+        <td>Kiểm tra hiển thị tổng thể trang thanh toán thành công (/success)</td>
+        <td class="center"><span class="badge badge-block">Block</span></td>
+        <td class="center dur">-</td>
+        <td class="note-cell">Cần real payment thành công để đạt trang /success; không thể test trên staging</td>
+      </tr>
+      <tr class="row-block">
+        <td class="center">62</td>
+        <td class="tc-id">TC_B3.08</td>
+        <td class="suite-name">Bước 3 – Hoàn tất đơn hàng</td>
+        <td>Kiểm tra thông tin trên /success khớp với dữ liệu đã nhập</td>
+        <td class="center"><span class="badge badge-block">Block</span></td>
+        <td class="center dur">-</td>
+        <td class="note-cell">Cần real payment thành công để đạt trang /success; không thể test trên staging</td>
+      </tr>
+      <tr class="row-block">
+        <td class="center">63</td>
+        <td class="tc-id">TC_B3.09</td>
+        <td class="suite-name">Bước 3 – Hoàn tất đơn hàng</td>
+        <td>Kiểm tra nút 'Theo dõi ĐH' trên /success</td>
+        <td class="center"><span class="badge badge-block">Block</span></td>
+        <td class="center dur">-</td>
+        <td class="note-cell">URL đích của nút 'Theo dõi ĐH' trên /success chưa được BA/PO define</td>
+      </tr>
+      <tr class="row-pass">
+        <td class="center">64</td>
+        <td class="tc-id">TC_B3.10</td>
+        <td class="suite-name">Bước 3 – Hoàn tất đơn hàng</td>
+        <td>Kiểm tra stepper hiển thị đúng trên Bước 3</td>
+        <td class="center"><span class="badge badge-pass">Pass</span></td>
+        <td class="center dur">11.7s</td>
+        <td></td>
+      </tr>
+      <tr class="row-pass">
+        <td class="center">65</td>
+        <td class="tc-id">TC_B3.11</td>
+        <td class="suite-name">Bước 3 – Hoàn tất đơn hàng</td>
+        <td>Kiểm tra responsive Bước 3 trên mobile (≤768px)</td>
+        <td class="center"><span class="badge badge-pass">Pass</span></td>
+        <td class="center dur">11.8s</td>
+        <td></td>
+      </tr>
+      <tr class="row-pass">
+        <td class="center">66</td>
+        <td class="tc-id">TC_E2E.01</td>
+        <td class="suite-name">E2E – Luồng đăng ký đầu cuối</td>
+        <td>E2E Case 1: Luồng đăng ký đầu cuối với COD</td>
+        <td class="center"><span class="badge badge-pass">Pass</span></td>
+        <td class="center dur">6.6s</td>
+        <td></td>
+      </tr>
+      <tr class="row-pass">
+        <td class="center">67</td>
+        <td class="tc-id">TC_E2E.02</td>
+        <td class="suite-name">E2E – Luồng đăng ký đầu cuối</td>
+        <td>E2E Case 2: Luồng Thẻ ATM + Hủy giao dịch → /failed</td>
+        <td class="center"><span class="badge badge-pass">Pass</span></td>
+        <td class="center dur">10.8s</td>
+        <td></td>
+      </tr>
+      <tr class="row-block">
+        <td class="center">68</td>
+        <td class="tc-id">TC_E2E.03</td>
+        <td class="suite-name">E2E – Luồng đăng ký đầu cuối</td>
+        <td>E2E Case 3: Luồng Thẻ ATM + OTP + Thanh toán thành công → /success</td>
+        <td class="center"><span class="badge badge-block">Block</span></td>
+        <td class="center dur">-</td>
+        <td class="note-cell">Cần test card hợp lệ (còn hạn trên staging) và real SMS OTP để hoàn tất luồng</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="footer">
+  Generated by Playwright TypeScript automation suite &mdash; 21/05/2026 14:18
+</div>
+
+</body>
+</html>
